@@ -18,22 +18,39 @@ jobs:
       - name: Descargar código
         uses: actions/checkout@v4
 
-      - name: Configurar Java 17
+      - name: Configurar Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
-      - name: Configurar Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Aceptar licencias e instalar SDK necesario
+      - name: Preparar Android SDK preinstalado
+        shell: bash
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" || \
-            sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" || true
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$SDK_DIR/licenses"
+          # Licencias estándar de Android SDK para evitar prompts interactivos
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e\n" > "$SDK_DIR/licenses/android-sdk-license"
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n" > "$SDK_DIR/licenses/android-sdk-preview-license"
+
+          # Localizar sdkmanager si existe y aceptar licencias + instalar API 37 si está disponible
+          SDKM="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$SDKM" ]; then
+            echo "Usando sdkmanager: $SDKM"
+            set +o pipefail
+            yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+            "$SDKM" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" || \
+              "$SDKM" --install "platform-tools" "platforms;android-37" "build-tools;37.0.0" || \
+              "$SDKM" --install "platform-tools" || true
+          else
+            echo "sdkmanager no encontrado; Gradle descargará los componentes automáticamente."
+          fi
+          ls -la "$SDK_DIR/platforms" || true
 
       - name: Preparar debug.keystore
+        shell: bash
         run: |
           if [ -f "debug.keystore.base64" ] && [ -s "debug.keystore.base64" ]; then
             tr -d '\r\n' < debug.keystore.base64 | base64 -d > debug.keystore
@@ -59,9 +76,7 @@ jobs:
       - name: Compilar APK Debug
         env:
           GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g"
-        run: |
-          chmod +x gradlew || true
-          gradle :app:assembleDebug --no-daemon --stacktrace
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Verificar y renombrar APK
         run: |

@@ -1,58 +1,8 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <!-- Outer vinyl disc -->
-    <path
-        android:fillColor="#FF141117"
-        android:pathData="M54,54m-31,0a31,31 0,1 1,62 0a31,31 0,1 1,-62 0" />
-    <!-- Outer glowing groove ring -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M54,54m-28,0a28,28 0,1 1,56 0a28,28 0,1 1,-56 0"
-        android:strokeWidth="1.6"
-        android:strokeColor="#FFFF3B30" />
-    <!-- Vinyl mid groove -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M54,54m-22.5,0a22.5,22.5 0,1 1,45 0a22.5,22.5 0,1 1,-45 0"
-        android:strokeAlpha="0.45"
-        android:strokeWidth="1.1"
-        android:strokeColor="#FFFFFFFF" />
-    <!-- Vinyl inner groove -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M54,54m-17.5,0a17.5,17.5 0,1 1,35 0a17.5,17.5 0,1 1,-35 0"
-        android:strokeAlpha="0.3"
-        android:strokeWidth="1"
-        android:strokeColor="#FFFF8A00" />
-    <!-- Stylized resonance sound wave bars left/right -->
-    <path
-        android:fillColor="#FFFF3B30"
-        android:pathData="M54,54m-11.5,0a11.5,11.5 0,1 1,23 0a11.5,11.5 0,1 1,-23 0" />
-    <!-- Inner center highlight ring -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M54,54m-8.5,0a8.5,8.5 0,1 1,17 0a8.5,8.5 0,1 1,-17 0"
-        android:strokeWidth="1.2"
-        android:strokeColor="#FFFFD6A5" />
-    <!-- Spindle hole -->
-    <path
-        android:fillColor="#FF0D0609"
-        android:pathData="M54,54m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
-    <!-- Stylus tonearm -->
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M78,30 L74,48 L67,61"
-        android:strokeWidth="2.8"
-        android:strokeColor="#FFF5E6D3"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#FFFF8A00"
-        android:pathData="M78,30m-3.6,0a3.6,3.6 0,1 1,7.2 0a3.6,3.6 0,1 1,-7.2 0" />
-    <path
-        android:fillColor="#FFFF3B30"
-        android:pathData="M67,61m-2.2,0a2.2,2.2 0,1 1,4.4 0a2.2,2.2 0,1 1,-4.4 0" />
-</vector>
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="76dp"
+        android:height="76dp"
+        android:drawable="@drawable/resonancia_app_icon_fg"
+        android:gravity="center" />
+</layer-list>
