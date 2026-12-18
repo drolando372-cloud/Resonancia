@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Resonancia</string>
+    <string name="widget_description">Control musical de Resonancia sincronizado con tu tema visual.</string>
+    <string name="channel_playback_name">Reproducción</string>
+    <string name="channel_playback_desc">Controles de audio en segundo plano</string>
+    <string name="no_track_playing">Sin reproducción</string>
+    <string name="unknown_artist">Artista desconocido</string>
+    <string name="cd_album_art">Carátula del álbum</string>
+    <string name="cd_play">Reproducir</string>
+    <string name="cd_pause">Pausar</string>
+    <string name="cd_next">Canción siguiente</string>
+    <string name="cd_previous">Canción anterior</string>
+    <string name="cd_shuffle">Modo aleatorio</string>
+    <string name="cd_repeat">Modo repetir</string>
+    <string name="cd_favorite">Favorita</string>
+    <string name="cd_more_options">Más opciones</string>
+    <string name="cd_back">Volver</string>
+    <string name="cd_search">Buscar</string>
+    <string name="cd_clear_search">Limpiar búsqueda</string>
+    <string name="cd_import">Importar archivos de audio</string>
+    <string name="cd_sleep_timer">Temporizador para dormir</string>
+    <string name="cd_vinyl_disc">Disco de vinilo giratorio</string>
+</resources>

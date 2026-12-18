@@ -1,0 +1,565 @@
+RESONANCIA DOCUMENTO MAESTRO DE FUNCIONALIDADES Y ESPECIFICACIONES
+Versión de referencia: 0.10 — resonancia-v10.zip
+
+1.  IDENTIDAD Y CONCEPTO
+
+RESONANCIA es un reproductor musical avanzado para Android, diseñado
+para reproducir música almacenada localmente en el dispositivo.
+
+Su filosofía es combinar: - Reproducción musical sencilla y estable. -
+Personalización visual profunda. - Visualizadores que reaccionan al
+sonido. - Herramientas de procesamiento y análisis de audio. - Gestión
+inteligente de la biblioteca musical. - Privacidad y funcionamiento sin
+Internet.
+
+Principios fundamentales: 1. No requiere conexión a Internet. 2. No
+contiene publicidad. 3. No necesita una cuenta de usuario. 4. No sube
+canciones a servidores. 5. La biblioteca y las configuraciones
+permanecen en el dispositivo. 6. El archivo musical original nunca debe
+modificarse al aplicar mejoras. 7. La reproducción debe continuar cuando
+el usuario salga de la aplicación.
+
+2.  BIBLIOTECA MUSICAL
+
+La pantalla principal contiene la biblioteca musical del usuario.
+
+2.1 Detección automática
+
+La aplicación puede examinar el almacenamiento del teléfono para
+encontrar canciones.
+
+Tiene dos modalidades: - Música y Descargas: examina las carpetas
+habituales de música y descargas. - Todo el audio: examina archivos de
+audio del dispositivo, excluyendo tonos, notificaciones, grabaciones y
+archivos pequeños.
+
+Características: - Detectar canciones nuevas. - Incorporarlas
+automáticamente a la biblioteca. - Detectar archivos que ya no
+existen. - Evitar duplicados. - Recordar las canciones que el usuario ha
+eliminado para que no vuelvan a aparecer automáticamente. - Mostrar
+cuándo se realizó la última búsqueda. - Permitir iniciar una búsqueda
+manual. - Activar o desactivar la detección automática. - Solicitar los
+permisos de almacenamiento correspondientes.
+
+El escáner utiliza MediaStore de Android.
+
+2.2 Importación manual
+
+Permite importar canciones seleccionándolas desde el explorador de
+archivos mediante el selector de documentos de Android.
+
+Al importar una canción, se intenta recuperar: - Nombre. - Artista. -
+Duración. - Carátula incorporada en el archivo.
+
+Si faltan los metadatos, se utilizan nombres alternativos.
+
+2.3 Organización
+
+La biblioteca ofrece cinco criterios de ordenación: 1. Nombre. 2.
+Artista. 3. Duración. 4. Más escuchadas. 5. Recientes.
+
+También ofrece: - Búsqueda por canción. - Búsqueda por artista. -
+Favoritos. - Listas de reproducción personalizadas. - Contador de
+canciones. - Duración total de la biblioteca. - Acceso rápido a la
+canción que está sonando.
+
+La búsqueda debe actualizar los resultados mientras se escribe.
+
+2.4 Favoritos
+
+Cada canción puede marcarse o desmarcarse como favorita. Existe un
+filtro exclusivo para consultar las canciones favoritas.
+
+2.5 Listas de reproducción
+
+El usuario puede: - Crear listas. - Ponerles nombres personalizados. -
+Añadir canciones. - Añadir varias canciones simultáneamente. - Sacar
+canciones de una lista. - Eliminar listas. - Consultar cada lista desde
+la biblioteca.
+
+Eliminar una lista no elimina los archivos musicales.
+
+2.6 Selección múltiple
+
+Permite seleccionar varias canciones y realizar operaciones
+colectivas: - Marcar todas las canciones visibles. - Añadir canciones a
+una lista. - Sacarlas de una lista. - Quitarlas de Resonancia. -
+Cancelar la selección.
+
+2.7 Administración de canciones
+
+Cada canción tiene un menú contextual con estas operaciones: -
+Reproducir a continuación. - Añadir al final de la cola. - Añadir a una
+lista. - Sacar de una lista. - Editar nombre. - Editar artista. - Elegir
+una carátula personalizada. - Analizar calidad. - Compartir archivo. -
+Seleccionar varias. - Quitar de Resonancia.
+
+Al quitar una canción, el archivo original permanece en el
+almacenamiento del teléfono. Se eliminan únicamente sus referencias y
+datos asociados dentro de la aplicación.
+
+3.  REPRODUCTOR MUSICAL
+
+El reproductor utiliza AndroidX Media3 y ExoPlayer.
+
+3.1 Controles principales - Reproducir. - Pausar. - Canción anterior. -
+Canción siguiente. - Barra de progreso interactiva. - Avanzar o
+retroceder mediante la barra. - Tiempo transcurrido. - Duración total. -
+Modo aleatorio. - Modo repetir toda la cola.
+
+3.2 Cola de reproducción
+
+El reproductor mantiene una cola de canciones.
+
+Permite: - Reproducir una canción dentro de la biblioteca. - Añadir
+canciones al final. - Añadir canciones inmediatamente después de la
+actual. - Evitar duplicados de una misma canción dentro de la cola. -
+Mantener la reproducción aleatoria. - Generar una nueva mezcla cuando se
+agota una cola aleatoria.
+
+3.3 Reproducción en segundo plano
+
+La música debe continuar cuando: - El usuario minimiza la aplicación. -
+Cambia de aplicación. - Bloquea la pantalla. - Abre otras aplicaciones.
+
+Se utiliza un servicio de reproducción multimedia independiente.
+
+Debe integrarse con: - Notificación multimedia de Android. - Controles
+de la pantalla de bloqueo. - Controles multimedia del sistema. - Botones
+de auriculares. - Botones multimedia Bluetooth compatibles. -
+Reanudación de la última sesión.
+
+3.4 Recuperación de sesión
+
+La aplicación conserva: - Canción actual. - Cola. - Índice de la
+canción. - Posición de reproducción. - Modo aleatorio. - Modo repetir.
+
+Si se cierra y vuelve a abrir, puede recuperar la sesión anterior.
+
+3.5 Memoria de reproducción
+
+Los archivos largos, de diez minutos o más, recuerdan dónde quedó el
+usuario. Al volver a reproducirlos, pueden continuar desde esa posición.
+La posición se reinicia al finalizar normalmente la canción.
+
+3.6 Gestión de errores
+
+Si una canción no puede reproducirse: - Se identifica el archivo
+problemático. - Se registra el error. - Se informa al usuario. - Se
+intenta continuar con la siguiente canción cuando hay más elementos en
+la cola.
+
+También existe una pantalla de diagnóstico que permite consultar los
+últimos errores registrados.
+
+4.  INTERFAZ DEL REPRODUCTOR
+
+La pantalla del reproductor tiene tres vistas principales: 1. Disco. 2.
+Letra. 3. Lab.
+
+4.1 Vista Disco
+
+Es la identidad visual principal de Resonancia. Presenta un vinilo
+animado que gira durante la reproducción.
+
+Características: - Disco de vinilo. - Carátula en el centro. - Brazo y
+aguja del tocadiscos. - Rotación animada. - Anillos y reflejos del
+vinilo. - Barras de frecuencia alrededor del disco. - Animaciones
+sincronizadas con la señal musical cuando está disponible. - Gestos
+horizontales para cambiar de canción. - Transiciones entre vistas.
+
+La carátula puede obtenerse del archivo musical o ser elegida
+manualmente.
+
+4.2 Mini reproductor
+
+En la pantalla principal aparece un reproductor compacto cuando hay una
+canción seleccionada.
+
+Contiene: - Carátula. - Nombre. - Artista. - Progreso de reproducción. -
+Canción anterior. - Reproducir o pausar. - Canción siguiente.
+
+Al pulsarlo, abre el reproductor completo.
+
+5.  SISTEMA VISUAL Y TEMAS
+
+Una de las características distintivas de Resonancia es su
+personalización estética. La aplicación tiene nueve temas visuales
+implementados.
+
+Tema 1. Terminal soviética - Rojo intenso. - Estética de terminal
+industrial. - Antena roja que emite ondas. - Apariencia tecnológica.
+
+Tema 2. Matrix digital - Verde fluorescente. - Fondo oscuro. - Lluvia
+digital. - Efectos inspirados en terminales informáticas.
+
+Tema 3. Radar naval - Cian y azul. - Radar animado. - Barrido
+electrónico. - Ondas de sonar.
+
+Tema 4. Industrial CRT - Azul eléctrico. - Paisaje digital. - Montañas y
+píxeles animados. - Estética de monitor antiguo.
+
+Tema 5. Comando ámbar - Naranja y ámbar. - Planeta y satélite. - Antena
+de comunicación. - Telemetría.
+
+Tema 6. Analógico vintage - Tonos crema y marrón. - Casete. - Carretes
+giratorios. - Vúmetros y contador. - Estética analógica.
+
+Tema 7. Aurora boreal - Verde turquesa. - Violeta. - Ondas luminosas. -
+Cintas de luz animadas.
+
+Tema 8. Sintetizador 80s - Rosa y naranja. - Sol retro. - Horizonte
+digital. - Rejilla de perspectiva. - Estética synthwave.
+
+Tema 9. Espectro mono - Blanco. - Negro. - Gris. - Barras espejo. -
+Diseño minimalista.
+
+Características generales: - Fondo dinámico. - Resplandor de color. -
+Líneas horizontales tipo CRT. - Bordes luminosos. - Animaciones
+suaves. - Botones con efecto de pulsación. - Tipografía adaptada a cada
+tema. - Persistencia del tema elegido.
+
+El tema seleccionado también modifica la apariencia del widget de
+Android.
+
+6.  VISUALIZACIÓN MUSICAL
+
+La aplicación tiene un sistema de captura de audio para generar
+visualizaciones en tiempo real. Utiliza Android Visualizer y
+procesamiento FFT.
+
+Datos utilizados: - Magnitudes de frecuencia. - Onda de audio. -
+Distribución espectral. - Graves. - Medios. - Agudos. - Nivel RMS.
+
+Visualizaciones: - Barras de frecuencia. - Espectro. - Ondas. -
+Indicadores de intensidad. - Animaciones reactivas al sonido.
+
+Cuando el sistema no permite acceder a la señal, puede utilizar una
+animación ambiental alternativa.
+
+La captura se limita a la pantalla visible y requiere el permiso de
+grabación de audio. Este permiso se utiliza para visualizar la
+reproducción, no para grabar conversaciones.
+
+7.  LABORATORIO DE AUDIO
+
+El Laboratorio es uno de los módulos más importantes de Resonancia.
+Tiene tres grandes herramientas: 1. Ecualizador. 2. Normalización de
+volumen. 3. Información técnica del archivo.
+
+7.1 Ecualizador
+
+Utiliza los efectos de audio disponibles en Android.
+
+Funciones: - Activar y desactivar el ecualizador. - Ajustar bandas de
+frecuencia. - Modificar ganancia en decibelios. - Aplicar perfiles
+predeterminados. - Guardar perfiles personalizados. - Eliminar
+perfiles. - Aplicar ajustes generales. - Crear ajustes exclusivos para
+una canción.
+
+Los diez perfiles predeterminados son: 1. Plano. 2. Rock. 3. Pop. 4.
+Voz. 5. Bajos. 6. Agudos. 7. Clásica. 8. Jazz. 9. Metal. 10. Podcast.
+
+El número y frecuencia de las bandas dependen de las capacidades del
+dispositivo.
+
+También existe un refuerzo de bajos independiente cuando el teléfono lo
+admite.
+
+Ecualización individual: El usuario puede activar la opción «Solo para
+esta canción». Cuando está activa, los cambios se guardan asociados a
+esa canción. Las demás canciones mantienen sus propios ajustes o el
+ecualizador general.
+
+Perfiles personalizados: - Ajustar manualmente las bandas. - Guardar la
+configuración con un nombre. - Recuperar un perfil. - Eliminarlo.
+
+7.2 Normalización automática del volumen
+
+Esta herramienta busca reducir las diferencias de volumen entre
+canciones.
+
+Objetivo de referencia: -16 dBFS.
+
+Analiza cinco fragmentos distribuidos a lo largo del archivo.
+
+Calcula: - Nivel RMS. - Pico máximo. - Ganancia necesaria.
+
+Después aplica una corrección automática: - Reduce canciones demasiado
+fuertes. - Realza canciones demasiado suaves cuando es posible. - Evita
+aumentar excesivamente los picos.
+
+La normalización se puede activar o desactivar. Los resultados se
+guardan para no tener que analizar continuamente los mismos archivos.
+
+7.3 Información técnica
+
+El laboratorio puede mostrar: - Nombre del archivo. - Tamaño. -
+Formato. - Frecuencia de muestreo. - Número de canales. - Bitrate. -
+Duración. - Otros metadatos disponibles.
+
+La información depende de lo que Android pueda extraer del archivo.
+
+8.  AUDIO RESTORE
+
+Este módulo permite analizar un archivo musical y exportar una copia
+procesada. No modifica el archivo original.
+
+8.1 Diagnóstico de calidad
+
+El motor analiza fragmentos del archivo y genera una evaluación
+estimada.
+
+Muestra: - Puntuación de calidad de 0 a 100. - Clasificación de
+calidad. - Formato. - Si el archivo utiliza compresión con pérdida o sin
+pérdida. - Frecuencia de muestreo. - Canales mono o estéreo. - Bitrate
+estimado. - Tamaño. - Duración.
+
+También genera un gráfico de espectro de frecuencias. El gráfico
+identifica aproximadamente dónde termina la información de frecuencias
+altas.
+
+8.2 Hallazgos
+
+El sistema presenta observaciones y recomendaciones sobre el archivo. La
+evaluación se basa en características técnicas del audio. No debe
+presentarse como una certificación objetiva de calidad sonora.
+
+8.3 Procesamiento de audio
+
+Normalización: - Igualar el volumen a -16 dBFS.
+
+Filtro subsónico: - Eliminar frecuencias inferiores a 20 Hz.
+
+Recorte de silencio: - Recortar silencio al comienzo. - Recortar
+silencio al final.
+
+Calidez: - Aumentar graves hasta +4 dB.
+
+Claridad: - Aumentar agudos hasta +4 dB.
+
+8.4 Formatos de exportación
+
+-   M4A con codificación AAC a 256 kbps.
+-   WAV sin compresión.
+
+8.5 Exportación
+
+La copia procesada se guarda en: Música/Resonancia
+
+Después: - Se incorpora automáticamente a la biblioteca. - Se conserva
+la carátula original cuando está disponible. - Se mantiene el archivo
+original. - Se muestra el progreso. - Se permite cancelar el
+procesamiento.
+
+8.6 Procesamiento interno
+
+El motor utiliza: - MediaExtractor. - MediaCodec. - FFT. - Filtros
+digitales biquad. - Filtro pasa-altos. - Filtros de graves y agudos. -
+Codificador AAC. - Escritor WAV.
+
+La herramienta realiza procesamiento real del archivo, no simplemente
+aplica un efecto visual.
+
+9.  LETRAS MUSICALES
+
+La vista Letra permite consultar letras asociadas a cada canción.
+
+Funciones: - Cargar archivos .lrc. - Pegar letras manualmente. - Editar
+letras. - Guardar letras. - Sincronizar la reproducción desde el
+principio. - Mostrar frases y líneas. - Resaltar la frase
+correspondiente a la reproducción. - Desplazarse por la letra.
+
+También permite crear letras sincronizadas manualmente.
+
+Editor de sincronización: El usuario reproduce una canción y pulsa
+MARCAR cuando comienza cada frase. La aplicación registra los tiempos
+para construir una letra sincronizada.
+
+Las letras se guardan localmente y se asocian a cada canción.
+
+No se encontró un sistema de descarga automática de letras desde
+Internet en el código actual.
+
+10. TEMPORIZADOR PARA DORMIR
+
+La aplicación dispone de un temporizador independiente del resto de las
+funciones.
+
+Opciones: - 15 minutos. - 30 minutos. - 60 minutos. - Pausar al terminar
+la canción. - Desactivar temporizador.
+
+Cuando termina el tiempo seleccionado, el reproductor se pausa
+automáticamente.
+
+El servicio de reproducción controla el temporizador aunque la pantalla
+no esté abierta.
+
+11. WIDGET DE ANDROID
+
+Resonancia incluye un widget para la pantalla de inicio.
+
+Información: - Nombre de la canción. - Artista. - Estado de
+reproducción. - Carátula. - Identidad visual del tema seleccionado.
+
+Controles: - Canción anterior. - Reproducir o pausar. - Canción
+siguiente.
+
+Al pulsar el widget, se abre la aplicación. El widget cambia sus
+colores, fondos, botones y marcos de acuerdo con el tema seleccionado.
+
+12. PERSONALIZACIÓN DE CARÁTULAS
+
+Cada canción puede utilizar: 1. Su carátula incorporada en los
+metadatos. 2. Una imagen elegida por el usuario.
+
+Las imágenes personalizadas se almacenan localmente. También se pueden
+copiar las carátulas al generar una versión mejorada de una canción.
+
+13. PRIVACIDAD Y ALMACENAMIENTO
+
+La aplicación fue diseñada para funcionar localmente.
+
+No necesita: - Cuenta. - Inicio de sesión. - Servidor. - Suscripción. -
+Publicidad. - Conexión a Internet.
+
+Los datos se almacenan en el dispositivo: - Biblioteca. - Favoritos. -
+Listas. - Historial de reproducción. - Posiciones guardadas. - Temas. -
+Ecualizador. - Perfiles. - Letras. - Carátulas. - Resultados de
+análisis.
+
+El usuario puede quitar una canción de la biblioteca sin borrar el
+archivo original.
+
+14. DISEÑO DE PANTALLAS
+
+Pantalla A: Biblioteca - Logo y nombre Resonancia. - Tema visual
+actual. - Buscador. - Filtros de biblioteca. - Favoritos. - Listas
+personalizadas. - Ordenamiento. - Reproducción aleatoria. - Botón de
+importación. - Acceso al Laboratorio. - Acceso a Audio Restore. - Lista
+de canciones. - Mini reproductor.
+
+Pantalla B: Reproductor - Navegación entre Disco, Letra y Lab. -
+Visualización principal. - Carátula. - Nombre. - Artista. - Barra de
+progreso. - Controles de reproducción. - Aleatorio. - Repetición. -
+Temporizador.
+
+Pantalla C: Laboratorio - Ecualizador. - Presets. - Bandas de
+frecuencia. - Refuerzo de bajos. - Perfiles personalizados. -
+Normalización. - Información técnica.
+
+Pantalla D: Audio Restore - Selector de canciones. - Diagnóstico. -
+Puntuación. - Espectro. - Hallazgos. - Recomendaciones. - Parámetros de
+procesamiento. - Formato de exportación. - Progreso.
+
+Pantalla E: Ajustes - Biblioteca automática. - Selección de zonas de
+búsqueda. - Búsqueda manual. - Restaurar canciones ocultas. -
+Apariencia. - Temporizador. - Laboratorio. - Audio Restore. -
+Información de versión. - Registro de errores.
+
+Pantalla F: Letras - Letra sincronizada. - Editor. - Importación LRC. -
+Marcado manual. - Sincronización.
+
+15. ARQUITECTURA FUNCIONAL PARA LA RECONSTRUCCIÓN
+
+La aplicación debe construirse con módulos independientes.
+
+-   Biblioteca: archivos, metadatos, favoritos y listas.
+-   Scanner: detección automática.
+-   Player: reproducción musical.
+-   Playback Service: reproducción en segundo plano.
+-   Queue: cola y aleatorio.
+-   Visualizer: captura y representación del audio.
+-   Themes: identidad visual.
+-   Equalizer: procesamiento en tiempo real.
+-   Volume Analyzer: normalización.
+-   Audio Restore: análisis y exportación.
+-   Lyrics: letras sincronizadas.
+-   Sleep Timer: temporizador.
+-   Widget: controles externos.
+-   Settings: configuraciones generales.
+-   Storage: persistencia local.
+
+La separación debe permitir modificar una función sin romper las demás.
+
+16. CARACTERÍSTICAS QUE NO DEBEN PERDERSE
+
+Prioridades de conservación: 1. Reproducción local sin Internet. 2.
+Biblioteca automática y manual. 3. Listas y favoritos. 4. Cola de
+reproducción. 5. Reproducción en segundo plano. 6. Recuperación de
+sesión. 7. Vinilo animado. 8. Nueve temas visuales. 9. Visualizador
+musical reactivo. 10. Letras sincronizadas. 11. Ecualizador. 12.
+Perfiles personalizados. 13. Normalización automática. 14. Análisis
+técnico. 15. Audio Restore. 16. Exportación WAV y M4A. 17. Temporizador.
+18. Widget Android. 19. Persistencia local. 20. Privacidad.
+
+17. REQUISITOS PARA GOOGLE AI STUDIO
+
+La reconstrucción no debe ser una maqueta visual. Debe ser una
+aplicación Android funcional.
+
+Tecnología objetivo: - Android nativo. - Kotlin. - Jetpack Compose. -
+Media3 / ExoPlayer. - MediaSessionService. - Android Audio Effects. -
+MediaStore. - MediaCodec. - MediaExtractor. - Almacenamiento local
+persistente.
+
+Requisitos de funcionamiento: - Compatibilidad con Android moderno. -
+Interfaz adaptable a diferentes tamaños. - Reproducción estable en
+segundo plano. - Permisos gestionados correctamente. - Procesamiento de
+audio fuera del hilo principal. - Manejo de errores. - Persistencia de
+información. - Control de memoria. - Protección contra duplicados. - Sin
+servicios externos obligatorios.
+
+Requisitos de calidad: - Código modular. - Componentes reutilizables. -
+Arquitectura clara. - Pruebas de los motores de audio. - Pruebas de
+biblioteca. - Pruebas de persistencia. - Pruebas de reproducción. -
+Compilación APK verificable.
+
+18. ESTADO REAL DEL PROYECTO ORIGINAL
+
+El ZIP de referencia contiene implementaciones Kotlin de los módulos
+descritos. Esto no significa que todas las funciones hayan sido
+validadas en un dispositivo.
+
+La nueva implementación debe volver a comprobar: - Reproducción en
+segundo plano. - Permisos. - Compatibilidad de efectos de audio. -
+Funcionamiento de MediaCodec. - Visualizador. - Exportación de
+archivos. - Persistencia. - Widget. - Instalación y actualización del
+APK.
+
+El análisis de calidad no debe interpretarse como una mejora mágica del
+sonido: aumentar graves o agudos y normalizar volumen no recupera
+información perdida por compresión.
+
+OBJETIVO FINAL
+
+Reconstruir Resonancia conservando sus características, mejorando la
+arquitectura y asegurando que todas las herramientas funcionen
+realmente.
+
+PLAN RECOMENDADO DE RECONSTRUCCIÓN
+
+Fase 1 — Núcleo musical Biblioteca, importación, búsqueda, favoritos,
+listas, ExoPlayer, cola y reproducción en segundo plano.
+
+Fase 2 — Identidad visual Vinilo, carátulas, nueve temas, animaciones y
+visualizador.
+
+Fase 3 — Laboratorio Ecualizador, perfiles, normalización e información
+técnica.
+
+Fase 4 — Audio Restore Análisis espectral, filtros, procesamiento, WAV y
+AAC.
+
+Fase 5 — Funciones complementarias Letras sincronizadas, temporizador,
+widget, persistencia y pruebas integrales.
+
+DECISIÓN TÉCNICA FUNDAMENTAL
+
+Google AI Studio puede ayudar a generar el código, pero la aplicación
+final debe ser Android nativa. No se debe construir una página web
+disfrazada de reproductor.
+
+La reconstrucción debe conservar el nombre, la identidad y las
+funcionalidades de Resonancia, pero utilizar una arquitectura limpia y
+verificar cada módulo antes de pasar al siguiente.

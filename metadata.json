@@ -1,0 +1,6 @@
+{
+  "name": "Resonancia",
+  "description": "Reproductor musical local avanzado con vinilo animado, 9 temas visuales, laboratorio de audio, Audio Restore, letras sincronizadas y widget.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
