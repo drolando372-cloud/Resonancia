@@ -31,11 +31,9 @@ jobs:
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
           mkdir -p "$SDK_DIR/licenses"
-          # Licencias estándar de Android SDK para evitar prompts interactivos
           printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n8933bad161af4178b1185d1a37fbf41ea5269c55\nd56f5187479451eabf01fb78af6dfcb131a6481e\n" > "$SDK_DIR/licenses/android-sdk-license"
           printf "\n84831b9409646a918e30573bab4c9c91346d8abd\n" > "$SDK_DIR/licenses/android-sdk-preview-license"
 
-          # Localizar sdkmanager si existe y aceptar licencias + instalar API 37 si está disponible
           SDKM="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1 || true)"
           if [ -n "$SDKM" ]; then
             echo "Usando sdkmanager: $SDKM"
@@ -44,8 +42,6 @@ jobs:
             "$SDKM" --install "platform-tools" "platforms;android-37.0" "build-tools;37.0.0" || \
               "$SDKM" --install "platform-tools" "platforms;android-37" "build-tools;37.0.0" || \
               "$SDKM" --install "platform-tools" || true
-          else
-            echo "sdkmanager no encontrado; Gradle descargará los componentes automáticamente."
           fi
           ls -la "$SDK_DIR/platforms" || true
 
@@ -74,9 +70,12 @@ jobs:
           gradle-version: "9.3.1"
 
       - name: Compilar APK Debug
-        env:
-          GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g"
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "JAVA_HOME=$JAVA_HOME"
+          java -version
+          gradle :app:assembleDebug --no-daemon --no-configuration-cache
 
       - name: Verificar y renombrar APK
         run: |
