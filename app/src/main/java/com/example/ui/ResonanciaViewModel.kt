@@ -252,15 +252,19 @@ class ResonanciaViewModel(application: Application) : AndroidViewModel(applicati
 
     private fun startPlaybackServiceCallbacks() {
         viewModelScope.launch {
-            // Keep service callbacks bound whenever PlaybackService is active
             while (true) {
                 PlaybackBridge.serviceRef?.let { svc ->
-                    svc.onRequestNext = { playNext(manual = true) }
-                    svc.onRequestPrevious = { playPrevious() }
-                    svc.onTrackEnded = { handleTrackEndedNaturally() }
+                    svc.onTrackChangedCallback = { track, idx ->
+                        _currentIndex.value = idx
+                        viewModelScope.launch {
+                            loadTrackDetails(track)
+                            runCatching { applyNormalizationForTrack(track) }
+                            runCatching { applyEqForTrack(track.id) }
+                        }
+                    }
                     svc.onPlaybackErrorCallback = { title, uri, msg ->
                         viewModelScope.launch {
-                            repository.logError(title, uri, msg)
+                            runCatching { repository.logError(title, uri, msg) }
                         }
                     }
                 }
@@ -308,6 +312,7 @@ class ResonanciaViewModel(application: Application) : AndroidViewModel(applicati
         _queueIds.value = restoredQueue
         val idx = pref.currentIndex.coerceIn(0, restoredQueue.lastIndex)
         _currentIndex.value = idx
+        PlaybackBridge.setQueueState(restoredQueue, idx)
         val target = byId[restoredQueue[idx]] ?: return
         PlaybackBridge.setCurrentTrack(target)
         PlaybackBridge.setDuration(target.durationMs)
@@ -549,6 +554,7 @@ class ResonanciaViewModel(application: Application) : AndroidViewModel(applicati
             current.add(insertAt, track.id)
         }
         _queueIds.value = current
+        PlaybackBridge.setQueueState(current, _currentIndex.value)
         persistSession()
         _toastMessage.tryEmit("«${track.title}» se reproducirá a continuación.")
     }
@@ -561,6 +567,7 @@ class ResonanciaViewModel(application: Application) : AndroidViewModel(applicati
         }
         current.add(track.id)
         _queueIds.value = current
+        PlaybackBridge.setQueueState(current, _currentIndex.value)
         persistSession()
         _toastMessage.tryEmit("«${track.title}» añadida al final de la cola.")
     }
@@ -569,6 +576,12 @@ class ResonanciaViewModel(application: Application) : AndroidViewModel(applicati
         val svc = PlaybackBridge.serviceRef
         val track = currentTrack.value
         if (svc == null) {
+            if (track != null) {
+                PlaybackBridge.setQueueState(_queueIds.value, _currentIndex.value)
+                PlaybackBridge.pendingTrack = track
+                PlaybackBridge.pendingStartMs = positionMs.value
+                PlaybackBridge.pendingAutoPlay = true
+            }
             ensureServiceStarted()
             return
         }
@@ -667,24 +680,33 @@ class ResonanciaViewModel(application: Application) : AndroidViewModel(applicati
         useSavedPosition: Boolean,
         overrideStartMs: Long? = null
     ) {
-        ensureServiceStarted()
         val startMs = overrideStartMs ?: if (useSavedPosition && track.savedPositionMs in 5000L..(track.durationMs - 10_000L)) {
             track.savedPositionMs
         } else 0L
         lastSavedLongTrackPos = startMs
 
+        PlaybackBridge.setQueueState(_queueIds.value, _currentIndex.value)
         PlaybackBridge.setCurrentTrack(track)
-        PlaybackBridge.serviceRef?.playTrack(track, startMs, autoPlay = true) ?: viewModelScope.launch {
-            delay(250)
-            PlaybackBridge.serviceRef?.playTrack(track, startMs, autoPlay = true)
+
+        val svc = PlaybackBridge.serviceRef
+        if (svc != null) {
+            ensureServiceStarted()
+            svc.playTrack(track, startMs, autoPlay = true)
+        } else {
+            PlaybackBridge.pendingTrack = track
+            PlaybackBridge.pendingStartMs = startMs
+            PlaybackBridge.pendingAutoPlay = true
+            ensureServiceStarted()
         }
 
         viewModelScope.launch {
-            repository.recordPlay(track.id)
+            runCatching { repository.recordPlay(track.id) }
             persistSession()
             loadTrackDetails(track)
-            applyNormalizationForTrack(track)
-            applyEqForTrack(track.id)
+            // Delay heavy codec analysis slightly so playback starts instantaneously & never stalls UI
+            delay(600L)
+            runCatching { applyEqForTrack(track.id) }
+            runCatching { applyNormalizationForTrack(track) }
         }
     }
 
@@ -851,14 +873,20 @@ class ResonanciaViewModel(application: Application) : AndroidViewModel(applicati
         val track = currentTrack.value ?: return
         viewModelScope.launch {
             _isAnalyzingNorm.value = true
-            val res = VolumeNormalizer.analyzeTrack(app, track.id, Uri.parse(track.uriString))
-            repository.saveNormalization(res)
+            val res = runCatching {
+                VolumeNormalizer.analyzeTrack(app, track.id, Uri.parse(track.uriString))
+            }.getOrNull()
             _isAnalyzingNorm.value = false
-            if (_prefs.value.normalizationEnabled) {
-                val vol = gainDbToVolume(res.gainDb)
-                PlaybackBridge.serviceRef?.setVolumeScale(vol)
+            if (res != null) {
+                runCatching { repository.saveNormalization(res) }
+                if (_prefs.value.normalizationEnabled) {
+                    val vol = gainDbToVolume(res.gainDb)
+                    PlaybackBridge.serviceRef?.setVolumeScale(vol)
+                }
+                _toastMessage.tryEmit("Análisis RMS completado: ${"%.1f".format(res.gainDb)} dB.")
+            } else {
+                _toastMessage.tryEmit("No se pudo analizar este archivo.")
             }
-            _toastMessage.tryEmit("Análisis RMS completado: ${"%.1f".format(res.gainDb)} dB.")
         }
     }
 
@@ -867,12 +895,14 @@ class ResonanciaViewModel(application: Application) : AndroidViewModel(applicati
             PlaybackBridge.serviceRef?.setVolumeScale(1.0f)
             return
         }
-        val cached = repository.getNormalization(track.id) ?: run {
-            val computed = VolumeNormalizer.analyzeTrack(app, track.id, Uri.parse(track.uriString))
-            repository.saveNormalization(computed)
-            computed
+        val cached = runCatching { repository.getNormalization(track.id) }.getOrNull()
+        // Only apply cached result automatically during playback to prevent MediaCodec crashes
+        // on exotic codecs; user can trigger deep 5-segment analysis inside Audio Lab anytime!
+        if (cached != null) {
+            PlaybackBridge.serviceRef?.setVolumeScale(gainDbToVolume(cached.gainDb))
+        } else {
+            PlaybackBridge.serviceRef?.setVolumeScale(1.0f)
         }
-        PlaybackBridge.serviceRef?.setVolumeScale(gainDbToVolume(cached.gainDb))
     }
 
     private fun gainDbToVolume(gainDb: Float): Float {

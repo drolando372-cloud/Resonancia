@@ -466,142 +466,11 @@ private fun VinylDiscView(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .aspectRatio(1f),
-            contentAlignment = Alignment.Center
-        ) {
-            val discFraction = 0.72f
-            val discSize = maxWidth * discFraction
-
-            // Radial FFT audio-reactive bars + vinyl platter + grooves + tonearm
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val center = Offset(size.width / 2f, size.height / 2f)
-                val vinylRadius = size.minDimension * (discFraction / 2f)
-                val barCount = 48
-                val baseR = vinylRadius + 8.dp.toPx()
-                val maxBarLen = (size.minDimension / 2f - baseR).coerceAtLeast(16.dp.toPx())
-
-                // Frequency ring bars
-                for (i in 0 until barCount) {
-                    val angleRad = (i * 2f * PI / barCount).toFloat()
-                    val level = if (visualizer.isLiveCapture && visualizer.bands.isNotEmpty()) {
-                        val bIdx = (i * visualizer.bands.size / barCount).coerceIn(0, visualizer.bands.lastIndex)
-                        visualizer.bands[bIdx].coerceIn(0.08f, 1f)
-                    } else if (isPlaying) {
-                        val wave = (sin(angleRad * 4f + ambientWave) * 0.5f + 0.5f) *
-                            (0.45f + 0.55f * (sin(i * 0.7f - ambientWave * 1.4f) * 0.5f + 0.5f))
-                        (0.14f + wave * 0.65f)
-                    } else {
-                        0.08f
-                    }
-                    val len = maxBarLen * level
-                    val start = Offset(
-                        center.x + cos(angleRad) * baseR,
-                        center.y + sin(angleRad) * baseR
-                    )
-                    val end = Offset(
-                        center.x + cos(angleRad) * (baseR + len),
-                        center.y + sin(angleRad) * (baseR + len)
-                    )
-                    drawLine(
-                        color = if (i % 2 == 0) theme.primary.copy(alpha = 0.85f) else theme.secondary.copy(alpha = 0.65f),
-                        start = start,
-                        end = end,
-                        strokeWidth = 4.dp.toPx(),
-                        cap = StrokeCap.Round
-                    )
-                }
-
-                // Soft glowing outer halo
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        listOf(theme.glowColor, Color.Transparent),
-                        center = center,
-                        radius = vinylRadius + 24.dp.toPx()
-                    ),
-                    radius = vinylRadius + 24.dp.toPx(),
-                    center = center
-                )
-
-                // Dark vinyl record base
-                drawCircle(
-                    color = Color(0xFF100E13),
-                    radius = vinylRadius,
-                    center = center
-                )
-
-                // Specular diagonal vinyl reflection sweep
-                rotate(degrees = if (isPlaying) spinAngle * 0.15f else 0f, pivot = center) {
-                    drawArc(
-                        brush = Brush.sweepGradient(
-                            0f to Color.Transparent,
-                            0.12f to Color.White.copy(alpha = 0.12f),
-                            0.25f to Color.Transparent,
-                            0.60f to Color.White.copy(alpha = 0.08f),
-                            0.75f to Color.Transparent,
-                            1f to Color.Transparent,
-                            center = center
-                        ),
-                        startAngle = 0f,
-                        sweepAngle = 360f,
-                        useCenter = true,
-                        topLeft = Offset(center.x - vinylRadius, center.y - vinylRadius),
-                        size = androidx.compose.ui.geometry.Size(vinylRadius * 2f, vinylRadius * 2f)
-                    )
-                }
-
-                // Concentric vinyl grooves
-                val grooveSteps = listOf(0.95f, 0.88f, 0.80f, 0.72f, 0.64f)
-                grooveSteps.forEachIndexed { idx, frac ->
-                    drawCircle(
-                        color = if (idx == 0) theme.primary.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.09f),
-                        radius = vinylRadius * frac,
-                        center = center,
-                        style = Stroke(width = if (idx == 0) 2.dp.toPx() else 1.dp.toPx())
-                    )
-                }
-
-                // Turntable tonearm & stylus needle
-                val pivot = Offset(size.width * 0.87f, size.height * 0.13f)
-                rotate(degrees = armAngle, pivot = pivot) {
-                    val elbow = Offset(pivot.x - 10.dp.toPx(), pivot.y + vinylRadius * 0.78f)
-                    val tip = Offset(elbow.x - 24.dp.toPx(), elbow.y + 32.dp.toPx())
-                    drawLine(theme.onBg.copy(alpha = 0.85f), pivot, elbow, strokeWidth = 5.dp.toPx(), cap = StrokeCap.Round)
-                    drawLine(theme.onBg.copy(alpha = 0.9f), elbow, tip, strokeWidth = 4.dp.toPx(), cap = StrokeCap.Round)
-                    // Cartridge head
-                    drawCircle(theme.primary, radius = 5.dp.toPx(), center = tip)
-                    // Pivot base
-                    drawCircle(theme.surfaceElevated, radius = 13.dp.toPx(), center = pivot)
-                    drawCircle(theme.primary, radius = 7.dp.toPx(), center = pivot)
-                }
-            }
-
-            // Rotating center album artwork
-            Box(
-                modifier = Modifier
-                    .size(discSize * 0.46f)
-                    .rotate(if (isPlaying) spinAngle else 0f)
-                    .clip(CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                AlbumArtwork(
-                    coverPath = track?.displayCoverPath,
-                    contentDescription = stringResource(R.string.cd_vinyl_disc),
-                    size = discSize * 0.46f,
-                    cornerRadius = 200.dp
-                )
-                // Center spindle hole
-                Box(
-                    modifier = Modifier
-                        .size(16.dp)
-                        .clip(CircleShape)
-                        .background(theme.bgPrimary)
-                )
-            }
-        }
+        ThemeVisualizerDeck(
+            track = track,
+            isPlaying = isPlaying,
+            visualizer = visualizer
+        )
 
         Spacer(Modifier.height(10.dp))
 
@@ -629,7 +498,7 @@ private fun VinylDiscView(
                     text = if (visualizer.isLiveCapture) {
                         "FFT activo · G ${(visualizer.bass * 100).toInt()}  M ${(visualizer.mid * 100).toInt()}  A ${(visualizer.treble * 100).toInt()}"
                     } else {
-                        "Pulsa para activar visualizador FFT en tiempo real"
+                        "Pulsa para activar onda sonora FFT real"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = if (visualizer.isLiveCapture) theme.primary else theme.onMuted,

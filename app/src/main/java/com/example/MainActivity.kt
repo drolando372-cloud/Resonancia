@@ -205,13 +205,23 @@ private fun ResonanciaRootApp(
         }
     }
 
-    // Check visualizer permission & run auto-scan once if already granted
+    val notifPermLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { /* Notification bar will automatically show playback controls once granted */ }
+
+    // Check visualizer & notification permissions + run auto-scan once if audio granted
     LaunchedEffect(Unit) {
         val hasRecord = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         vm.updateVisualizerPermission(hasRecord)
         val hasAudio = ContextCompat.checkSelfPermission(context, audioPermission) == PackageManager.PERMISSION_GRANTED
         if (hasAudio && prefs.autoScanEnabled) {
             vm.scanLibrary(manual = false)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasNotif = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            if (!hasNotif) {
+                notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
     }
 

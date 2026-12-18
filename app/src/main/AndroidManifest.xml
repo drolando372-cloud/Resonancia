@@ -41,13 +41,15 @@
             </intent-filter>
         </activity>
 
-        <!-- Background Media3 Playback Service -->
+        <!-- Background Media3 Playback Service (never stops when app window is closed) -->
         <service
             android:name=".playback.PlaybackService"
             android:exported="true"
-            android:foregroundServiceType="mediaPlayback">
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="false">
             <intent-filter>
                 <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </service>
 
